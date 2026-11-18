@@ -18,6 +18,7 @@ import {
 const baseNav = [
   { to: "/", label: "Home" },
   { to: "/menu", label: "Menu" },
+  { to: "/subscriptions", label: "Premium 🔥" },
   { to: "/about", label: "About" },
 ];
 

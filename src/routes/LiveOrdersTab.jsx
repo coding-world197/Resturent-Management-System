@@ -1,7 +1,12 @@
 import React from 'react';
-import { Search, Badge, Trash2, Edit, Plus, RefreshCw, Printer, Send, Phone, MapPin, Star } from 'lucide-react';
+import { Search, Badge, Trash2, Edit, Plus, RefreshCw, Printer, Send, Phone, MapPin, Star, Mail } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL?.replace(/\/api$/, "") ||
+  "http://localhost:5000";
 
 export default function LiveOrdersTab({
   orders,
@@ -20,6 +25,24 @@ export default function LiveOrdersTab({
   fetchOrders,
 }) {
   const [refreshing, setRefreshing] = React.useState(false);
+
+  const handleResendInvoice = async (orderId) => {
+    try {
+      const token = localStorage.getItem("flamebox_token");
+      const res = await fetch(`${API_BASE}/api/invoices/${orderId}/resend`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.success(data.message || `Invoice email queued for order ${orderId}`);
+      } else {
+        toast.error(data.error || "Failed to resend invoice");
+      }
+    } catch (err) {
+      toast.error("Network error while resending invoice");
+    }
+  };
 
   const onRefresh = async () => {
     if (fetchOrders) {
@@ -40,8 +63,8 @@ export default function LiveOrdersTab({
               key={status}
               onClick={() => setOrderFilter(status)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition ${orderFilter === status
-                  ? "bg-foreground text-background font-semibold"
-                  : "bg-secondary text-muted-foreground hover:text-foreground"
+                ? "bg-foreground text-background font-semibold"
+                : "bg-secondary text-muted-foreground hover:text-foreground"
                 }`}
             >
               {status}
@@ -93,7 +116,26 @@ export default function LiveOrdersTab({
                         {orderDate ? new Date(orderDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Recent"}
                       </p>
                     </div>
-                    {getStatusBadge(order.status)}
+                    <div className="flex flex-col items-end gap-1">
+                      {getStatusBadge(order.status)}
+                      {order.paymentStatus === "paid" ? (
+                        <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/30 text-[10px] py-0 px-1.5 font-semibold">
+                          💳 Paid (Card)
+                        </Badge>
+                      ) : order.paymentStatus === "failed" ? (
+                        <Badge className="bg-destructive/15 text-destructive border-destructive/30 text-[10px] py-0 px-1.5 font-semibold">
+                          ❌ Payment Failed
+                        </Badge>
+                      ) : order.paymentMethod === "cod" || order.payment_method === "cod" ? (
+                        <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/30 text-[10px] py-0 px-1.5 font-semibold">
+                          💵 Cash on Delivery
+                        </Badge>
+                      ) : (
+                        <Badge className="bg-muted text-muted-foreground text-[10px] py-0 px-1.5 font-semibold">
+                          ⏳ Payment {order.paymentStatus || "Pending"}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
 
                   {/* Customer Info */}
@@ -135,89 +177,100 @@ export default function LiveOrdersTab({
                   )}
                 </div>
 
-              {/* Quick Status Action Buttons */}
-              <div className="pt-2 border-t border-border/60">
-                <label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider block mb-1.5">
-                  Update Status:
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {order.status === "Pending" && (
-                    <>
+                {/* Quick Status Action Buttons */}
+                <div className="pt-2 border-t border-border/60">
+                  <label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider block mb-1.5">
+                    Update Status:
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {order.status === "Pending" && (
+                      <>
+                        <Button
+                          size="sm"
+                          className="w-full h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-xs text-white"
+                          onClick={() => handleUpdateOrderStatus(order.id, "Preparing")}
+                        >
+                          🔥 Start Cooking
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-full h-8 rounded-full text-xs text-destructive border-destructive/40 hover:bg-destructive/10"
+                          onClick={() => handleUpdateOrderStatus(order.id, "Cancelled")}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    )}
+                    {order.status === "Preparing" && (
                       <Button
                         size="sm"
-                        className="w-full h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-xs text-white"
-                        onClick={() => handleUpdateOrderStatus(order.id, "Preparing")}
+                        className="w-full h-8 rounded-full bg-purple-600 hover:bg-purple-700 text-xs text-white col-span-2"
+                        onClick={() => handleUpdateOrderStatus(order.id, "Out for Delivery")}
                       >
-                        🔥 Start Cooking
+                        🛵 Send with Driver
                       </Button>
+                    )}
+                    {order.status === "Out for Delivery" && (
+                      <Button
+                        size="sm"
+                        className="w-full h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-xs text-white col-span-2"
+                        onClick={() => handleUpdateOrderStatus(order.id, "Delivered")}
+                      >
+                        ✅ Mark Delivered
+                      </Button>
+                    )}
+                    {(order.status === "Delivered" || order.status === "Cancelled") && (
                       <Button
                         size="sm"
                         variant="outline"
-                        className="w-full h-8 rounded-full text-xs text-destructive border-destructive/40 hover:bg-destructive/10"
-                        onClick={() => handleUpdateOrderStatus(order.id, "Cancelled")}
+                        className="w-full h-8 rounded-full text-xs col-span-2"
+                        onClick={() => handleUpdateOrderStatus(order.id, "Pending")}
                       >
-                        Cancel
+                        <RefreshCw className="h-3 w-3 mr-1" /> Reopen Order
                       </Button>
-                    </>
-                  )}
-                  {order.status === "Preparing" && (
-                    <Button
-                      size="sm"
-                      className="w-full h-8 rounded-full bg-purple-600 hover:bg-purple-700 text-xs text-white col-span-2"
-                      onClick={() => handleUpdateOrderStatus(order.id, "Out for Delivery")}
-                    >
-                      🛵 Send with Driver
-                    </Button>
-                  )}
-                  {order.status === "Out for Delivery" && (
-                    <Button
-                      size="sm"
-                      className="w-full h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-xs text-white col-span-2"
-                      onClick={() => handleUpdateOrderStatus(order.id, "Delivered")}
-                    >
-                      ✅ Mark Delivered
-                    </Button>
-                  )}
-                  {(order.status === "Delivered" || order.status === "Cancelled") && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="w-full h-8 rounded-full text-xs col-span-2"
-                      onClick={() => handleUpdateOrderStatus(order.id, "Pending")}
-                    >
-                      <RefreshCw className="h-3 w-3 mr-1" /> Reopen Order
-                    </Button>
-                  )}
+                    )}
+                  </div>
+                </div>
+
+                {/* Print & Send Receipt Slip Action Buttons */}
+                <div className="mt-2.5 pt-2 border-t border-dashed border-border flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="flex-1 h-8 rounded-full text-xs font-semibold gap-1.5 hover:bg-brand hover:text-brand-foreground transition"
+                    onClick={() => setPrintingOrder(order)}
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    <span>Print Slip</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 h-8 rounded-full text-xs font-semibold gap-1.5 border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700 transition"
+                    onClick={() => handleSendWhatsAppSlip(order)}
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    <span>WhatsApp</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 h-8 rounded-full text-xs font-semibold gap-1.5 border-blue-500/40 text-blue-600 hover:bg-blue-500/10 hover:text-blue-700 transition"
+                    onClick={() => handleResendInvoice(order.id)}
+                    title="Resend official invoice PDF to customer's email"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    <span>Email Bill</span>
+                  </Button>
                 </div>
               </div>
-
-              {/* Print & Send Receipt Slip Action Buttons */}
-              <div className="mt-2.5 pt-2 border-t border-dashed border-border flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="flex-1 h-8 rounded-full text-xs font-semibold gap-1.5 hover:bg-brand hover:text-brand-foreground transition"
-                  onClick={() => setPrintingOrder(order)}
-                >
-                  <Printer className="h-3.5 w-3.5" />
-                  <span>Print Slip</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="flex-1 h-8 rounded-full text-xs font-semibold gap-1.5 border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700 transition"
-                  onClick={() => handleSendWhatsAppSlip(order)}
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>WhatsApp</span>
-                </Button>
-              </div>
-            </div>
-          );
-        })
-      )}
+            );
+          })
+        )}
       </div>
     </div>
   );

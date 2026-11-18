@@ -52,6 +52,8 @@ import OverviewTab from "./OverviewTab";
 import LiveOrdersTab from "./LiveOrdersTab";
 import MenuManagementTab from "./MenuManagementTab";
 import UsersRolesTab from "./UsersRolesTab";
+import AdminSubscriptionsTab from "./AdminSubscriptionsTab";
+import CampaignsTab from "./CampaignsTab";
 import { useTheme } from "@/components/theme-provider";
 import { PORTAL_ROLES, canAccessTab, getDefaultTab } from "@/lib/permissions";
 import { fetchProfiles, subscribeToProfilesChanges } from "@/lib/user-service";
@@ -249,6 +251,7 @@ function AdminDashboard() {
       ...newRawOrder,
       paymentMethod: newRawOrder.payment_method || newRawOrder.paymentMethod || "card",
       payment_method: newRawOrder.payment_method || newRawOrder.paymentMethod || "card",
+      paymentStatus: newRawOrder.paymentStatus || (newRawOrder.payment_method === "cod" || newRawOrder.paymentMethod === "cod" ? "pending" : (newRawOrder.paymentStatus || "paid")),
       createdAt: newRawOrder.created_at || newRawOrder.createdAt || new Date().toISOString(),
       created_at: newRawOrder.created_at || newRawOrder.createdAt || new Date().toISOString(),
       subtotal: Number(newRawOrder.subtotal || 0),
@@ -378,6 +381,7 @@ function AdminDashboard() {
           ...o,
           paymentMethod: o.payment_method || o.paymentMethod || "card",
           payment_method: o.payment_method || o.paymentMethod || "card",
+          paymentStatus: o.paymentStatus || (o.payment_method === "cod" || o.paymentMethod === "cod" ? "pending" : (o.paymentStatus || "paid")),
           createdAt: o.created_at || o.createdAt || new Date().toISOString(),
           created_at: o.created_at || o.createdAt || new Date().toISOString(),
           subtotal: Number(o.subtotal || 0),
@@ -1149,6 +1153,16 @@ function AdminDashboard() {
             fetchUsers={fetchUsers}
             toast={toast}
           />
+        )}
+
+        {/* TAB 7: SUBSCRIPTIONS */}
+        {activeTab === "subscriptions" && canAccessTab(userRole, "subscriptions") && (
+          <AdminSubscriptionsTab toast={toast} />
+        )}
+
+        {/* TAB 8: OFFERS & CAMPAIGNS */}
+        {activeTab === "campaigns" && canAccessTab(userRole, "campaigns") && (
+          <CampaignsTab />
         )}
 
         {/* ADD / EDIT DISH MODAL */}

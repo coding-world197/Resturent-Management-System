@@ -17,7 +17,9 @@ export const ALL_ADMIN_TABS = [
   { id: "overview",  label: "Overview",        icon: "TrendingUp",  roles: ["admin", "manager"] },
   { id: "orders",    label: "Live Orders",     icon: "ShoppingBag", roles: ["admin", "chef", "manager"] },
   { id: "menu",      label: "Menu & Dishes",   icon: "ChefHat",     roles: ["admin", "manager"] },
+  { id: "campaigns", label: "Offers & Campaigns", icon: "Megaphone", roles: ["admin", "manager"] },
   { id: "users",     label: "Users & Roles",   icon: "Users",       roles: ["admin", "manager"] },
+  { id: "subscriptions", label: "Subscriptions", icon: "Crown",    roles: ["admin", "manager"] },
   { id: "settings",  label: "Store Settings",  icon: "Settings",    roles: ["admin", "manager"] },
 ];
 

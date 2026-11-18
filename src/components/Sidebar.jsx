@@ -7,6 +7,8 @@ import {
   Settings,
   X,
   Flame,
+  Crown,
+  Megaphone,
 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { getTabsForRole } from '@/lib/permissions';
@@ -18,6 +20,8 @@ const ICON_MAP = {
   ChefHat,
   Users,
   Settings,
+  Crown,
+  Megaphone,
 };
 
 /**

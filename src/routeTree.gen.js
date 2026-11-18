@@ -20,6 +20,15 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as MenuIndexRouteImport } from './routes/menu.index'
 import { Route as MenuIdRouteImport } from './routes/menu.$id'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as PaymentSuccessRouteImport } from './routes/payment-success'
+import { Route as PaymentCancelRouteImport } from './routes/payment-cancel'
+import { Route as SubscriptionsRouteImport } from './routes/subscriptions'
+import { Route as SubscriptionSuccessRouteImport } from './routes/subscription-success'
+import { Route as SubscriptionCancelRouteImport } from './routes/subscription-cancel'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +85,51 @@ const MenuIdRoute = MenuIdRouteImport.update({
   path: '/menu/$id',
   getParentRoute: () => rootRouteImport,
 })
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+})
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+})
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+})
+const PaymentSuccessRoute = PaymentSuccessRouteImport.update({
+  id: '/payment-success',
+  path: '/payment-success',
+  getParentRoute: () => rootRouteImport,
+})
+const PaymentCancelRoute = PaymentCancelRouteImport.update({
+  id: '/payment-cancel',
+  path: '/payment-cancel',
+  getParentRoute: () => rootRouteImport,
+})
+const SubscriptionsRoute = SubscriptionsRouteImport.update({
+  id: '/subscriptions',
+  path: '/subscriptions',
+  getParentRoute: () => rootRouteImport,
+})
+const SubscriptionSuccessRoute = SubscriptionSuccessRouteImport.update({
+  id: '/subscription-success',
+  path: '/subscription-success',
+  getParentRoute: () => rootRouteImport,
+})
+const SubscriptionCancelRoute = SubscriptionCancelRouteImport.update({
+  id: '/subscription-cancel',
+  path: '/subscription-cancel',
+  getParentRoute: () => rootRouteImport,
+})
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+})
 
 const rootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -89,7 +143,14 @@ const rootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   MenuIdRoute: MenuIdRoute,
   MenuIndexRoute: MenuIndexRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  PaymentSuccessRoute: PaymentSuccessRoute,
+  PaymentCancelRoute: PaymentCancelRoute,
+  SubscriptionsRoute: SubscriptionsRoute,
+  SubscriptionSuccessRoute: SubscriptionSuccessRoute,
+  SubscriptionCancelRoute: SubscriptionCancelRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
 }
 export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)
-
-

@@ -88,6 +88,7 @@ function ChefDashboard() {
           ...o,
           paymentMethod: o.payment_method || o.paymentMethod || "card",
           payment_method: o.payment_method || o.paymentMethod || "card",
+          paymentStatus: o.paymentStatus || (o.payment_method === "cod" || o.paymentMethod === "cod" ? "pending" : (o.paymentStatus || "paid")),
           createdAt: o.created_at || o.createdAt || new Date().toISOString(),
           created_at: o.created_at || o.createdAt || new Date().toISOString(),
           subtotal: Number(o.subtotal || 0),
@@ -139,11 +140,19 @@ function ChefDashboard() {
     }
   };
 
-  const pendingCount = orders.filter((o) => o.status === "Pending").length;
-  const preparingCount = orders.filter((o) => o.status === "Preparing").length;
+  // Never allow an unpaid card order to appear as an active order for the kitchen
+  const kitchenOrders = orders.filter((o) => {
+    if ((o.paymentMethod === "stripe" || o.paymentMethod === "card") && o.paymentStatus !== "paid") {
+      return false;
+    }
+    return true;
+  });
+
+  const pendingCount = kitchenOrders.filter((o) => o.status === "Pending").length;
+  const preparingCount = kitchenOrders.filter((o) => o.status === "Preparing").length;
   const activeCount = pendingCount + preparingCount;
 
-  const filteredOrders = orders.filter((o) => {
+  const filteredOrders = kitchenOrders.filter((o) => {
     if (orderFilter === "all") return true;
     return o.status.toLowerCase() === orderFilter.toLowerCase();
   });
@@ -269,8 +278,17 @@ function ChefDashboard() {
                   >
                     <div className="p-4 sm:p-5">
                       <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
                           <span className="font-display text-lg font-bold">#{order.id.slice(-4)}</span>
+                          {order.paymentStatus === "paid" ? (
+                            <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/30 text-[10px] py-0 px-1.5 font-semibold">
+                              💳 Paid
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/30 text-[10px] py-0 px-1.5 font-semibold">
+                              💵 COD
+                            </Badge>
+                          )}
                           {getStatusBadge(order.status)}
                         </div>
                       </div>
